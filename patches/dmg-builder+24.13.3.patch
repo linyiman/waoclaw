@@ -1,0 +1,13 @@
+diff --git a/node_modules/dmg-builder/out/dmg.js b/node_modules/dmg-builder/out/dmg.js
+index 533e95b..1713882 100644
+--- a/node_modules/dmg-builder/out/dmg.js
++++ b/node_modules/dmg-builder/out/dmg.js
+@@ -36,7 +36,7 @@ class DmgTarget extends app_builder_lib_1.Target {
+         // https://github.com/electron-userland/electron-builder/issues/2115
+         const backgroundFile = specification.background == null ? null : await transformBackgroundFileIfNeed(specification.background, packager.info.tempDirManager);
+         const finalSize = await computeAssetSize(packager.info.cancellationToken, tempDmg, specification, backgroundFile);
+-        const expandingFinalSize = finalSize * 0.1 + finalSize;
++        const expandingFinalSize = Math.ceil(finalSize * 1.1);
+         await (0, builder_util_1.exec)("hdiutil", ["resize", "-size", expandingFinalSize.toString(), tempDmg]);
+         const volumePath = path.join("/Volumes", volumeName);
+         if (await (0, fs_1.exists)(volumePath)) {

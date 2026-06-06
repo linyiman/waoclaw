@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WaoClawAI</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Microsoft YaHei', sans-serif;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            overflow: hidden;
+        }
+        
+        /* 左上角悬浮图标 */
+        .floating-icon {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            width: 30px;
+            height: 30px;
+            z-index: 20;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        /* 轮播图容器 */
+        .carousel-container {
+            flex: 1;
+            position: relative;
+            overflow: hidden;
+            min-height: 200px;
+        }
+        
+        .carousel {
+            display: flex;
+            transition: transform 0.5s ease-in-out;
+            height: 100%;
+        }
+        
+        .carousel-item {
+            flex-shrink: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+        
+        .carousel-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .carousel-indicators {
+            position: absolute;
+            bottom: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 8px;
+            z-index: 10;
+        }
+        
+        .indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.5);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .indicator.active {
+            background: white;
+            transform: scale(1.2);
+        }
+        
+        /* 进度条区域 */
+        .progress-section {
+            padding: 2rem;
+            background: rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(10px);
+        }
+        
+        .progress-container {
+            max-width: 480px;
+            margin: 0 auto;
+            text-align: center;
+        }
+        
+        .logo {
+            width: 60px;
+            height: 60px;
+            margin-bottom: 1rem;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.05); opacity: 0.8; }
+        }
+        
+        h1 {
+            font-size: 1.4rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+        
+        .subtitle {
+            font-size: 0.9rem;
+            opacity: 0.9;
+            margin-bottom: 15px;
+        }
+        
+        .progress-bar-container {
+            background: rgba(255,255,255,0.2);
+            border-radius: 10px;
+            height: 8px;
+            overflow: hidden;
+            margin-bottom: 0.8rem;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            background: white;
+            border-radius: 10px;
+            transition: width 0.3s ease;
+            width: 0%;
+        }
+        
+        .progress-text {
+            font-size: 0.85rem;
+            opacity: 0.8;
+        }
+        
+        .file-text {
+            margin-top: 0.4rem;
+            font-size: 0.72rem;
+            opacity: 0.75;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .start-btn {
+            margin-top: 14px;
+            height: 36px;
+            padding: 0 18px;
+            border: 0;
+            border-radius: 18px;
+            background: #ffffff;
+            color: #4a3fb5;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            line-height: 1;
+        }
+
+        .start-btn:hover {
+            background: #f3f4ff;
+        }
+        
+        .tip {
+            margin-top: 1.5rem;
+            font-size: 0.75rem;
+            opacity: 0.6;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+    <!-- 左上角悬浮图标 -->
+    <img src="https://wao.wiki/static/images/tray-icon.png" class="floating-icon" alt="Logo">
+    
+    <!-- 轮播图区域 -->
+    <div class="carousel-container">
+        <div class="carousel" id="carousel">
+            <div class="carousel-item">
+                <img src="https://wao.wiki/static/images/1.jpg" alt="功能介绍 1">
+            </div>
+            <div class="carousel-item">
+                <img src="https://wao.wiki/static/images/2.jpg" alt="功能介绍 2">
+            </div>
+            <div class="carousel-item">
+                <img src="https://wao.wiki/static/images/3.jpg" alt="功能介绍 3">
+            </div>
+            <div class="carousel-item">
+                <img src="https://wao.wiki/static/images/4.jpg" alt="功能介绍 4">
+            </div>
+        </div>
+        <div class="carousel-indicators" id="indicators">
+            <span class="indicator active" data-index="0"></span>
+            <span class="indicator" data-index="1"></span>
+            <span class="indicator" data-index="2"></span>
+            <span class="indicator" data-index="3"></span>
+        </div>
+    </div>
+    
+    <!-- 进度条区域 -->
+    <div class="progress-section">
+        <div class="progress-container">
+            <p class="subtitle" id="subtitleText"></p>
+            <div class="progress-bar-container">
+                <div class="progress-bar" id="progressBar"></div>
+            </div>
+            <p class="progress-text" id="progressText"></p>
+            <p class="file-text" id="currentFileText"></p>
+            <button class="start-btn" id="startBtn"></button>
+        </div>
+    </div>
+
+    <script>
+        // i18n
+        const I18N = {
+            zh: {
+                pageTitle: '正在初始化 - WaoClawAI',
+                subtitle: '正在解压资源文件，请稍候',
+                progressPreparing: '准备中...',
+                progressInstalling: '安装中... {percent}%',
+                progressDone: '完成！',
+                currentFile: '当前文件：{file}',
+                currentFileEmpty: '当前文件：-',
+                startBtn: '开始体验',
+                startingBtn: '正在启动...',
+            },
+            en: {
+                pageTitle: 'Initializing - WaoClawAI',
+                subtitle: 'Extracting resources, please wait',
+                progressPreparing: 'Preparing...',
+                progressInstalling: 'Installing... {percent}%',
+                progressDone: 'Done!',
+                currentFile: 'Current file: {file}',
+                currentFileEmpty: 'Current file: -',
+                startBtn: 'Start',
+                startingBtn: 'Launching...',
+            },
+        };
+
+        const preferredLang = (navigator.language || 'en').toLowerCase().startsWith('zh') ? 'zh' : 'en';
+        const t = I18N[preferredLang];
+
+        document.title = t.pageTitle;
+
+        // 轮播图逻辑
+        const carousel = document.getElementById('carousel');
+        const indicators = document.getElementById('indicators').querySelectorAll('.indicator');
+        const subtitleText = document.getElementById('subtitleText');
+        const progressBar = document.getElementById('progressBar');
+        const progressText = document.getElementById('progressText');
+        const currentFileText = document.getElementById('currentFileText');
+        const startBtn = document.getElementById('startBtn');
+        
+        let currentSlide = 0;
+        let progress = 0;
+        let hasRealProgress = false;
+        let startResolver = null;
+        let startPromise = new Promise((resolve) => {
+            startResolver = resolve;
+        });
+        const totalSlides = 4;
+
+        subtitleText.textContent = t.subtitle;
+        progressText.textContent = t.progressPreparing;
+        currentFileText.textContent = t.currentFileEmpty;
+        startBtn.textContent = t.startBtn;
+        
+        // 自动轮播
+        const carouselInterval = setInterval(() => {
+            currentSlide = (currentSlide + 1) % totalSlides;
+            updateCarousel();
+        }, 3000);
+        
+        function updateCarousel() {
+            carousel.style.transform = `translateX(-${currentSlide * 100}%)`;
+            indicators.forEach((indicator, index) => {
+                indicator.classList.toggle('active', index === currentSlide);
+            });
+        }
+        
+        // 点击指示器切换
+        indicators.forEach((indicator, index) => {
+            indicator.addEventListener('click', () => {
+                currentSlide = index;
+                updateCarousel();
+            });
+        });
+        
+        // 初始模拟进度（等待真实进度）
+        let simInterval = setInterval(() => {
+            progress = Math.min(progress + Math.random() * 10, 90);
+            progressBar.style.width = progress + '%';
+            progressText.textContent = t.progressInstalling.replace('{percent}', Math.round(progress));
+        }, 400);
+        
+        // 外部设置进度
+        window.setProgress = (value, text, currentFile) => {
+            if (!hasRealProgress) {
+                hasRealProgress = true;
+                clearInterval(simInterval);
+            }
+            progress = value;
+            progressBar.style.width = value + '%';
+            if (text) {
+                progressText.textContent = text;
+            } else {
+                progressText.textContent = t.progressInstalling.replace('{percent}', Math.round(value));
+            }
+            const file = typeof currentFile === 'string' ? currentFile.trim() : '';
+            currentFileText.textContent = file
+                ? t.currentFile.replace('{file}', file)
+                : t.currentFileEmpty;
+        };
+        
+        // 完成进度
+        window.finishProgress = () => {
+            clearInterval(simInterval);
+            clearInterval(carouselInterval);
+            progressBar.style.width = '100%';
+            progressText.textContent = t.progressDone;
+            // currentFileText.textContent = '当前文件：-';
+        };
+
+        window.enableStartButton = () => {
+            startBtn.style.display = 'inline-flex';
+            startBtn.focus();
+        };
+
+        window.waitForStartExperience = () => startPromise;
+
+        startBtn.addEventListener('click', () => {
+            startBtn.disabled = true;
+            startBtn.textContent = t.startingBtn;
+            if (startResolver) {
+                startResolver(true);
+                startResolver = null;
+            }
+        });
+    </script>
+</body>
+</html>
