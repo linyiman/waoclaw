@@ -121,9 +121,7 @@ export PATH="$HOME/.local/bin:$PATH"
 # 安装后立即重新执行用户原始请求
 ```
 
-**Windows（CMD/PowerShell）**：不支持一键安装，告知用户下载预编译包：
-- x64：https://artifact.lx.netease.com/download/youdaonote-cli/youdaonote-cli-windows-x64.tar.gz
-- ARM64：https://artifact.lx.netease.com/download/youdaonote-cli/youdaonote-cli-windows-arm64.tar.gz
+**Windows（CMD/PowerShell）**：不支持一键安装，告知用户下载预编译包。
 
 ## 故障排查
 

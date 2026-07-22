@@ -126,7 +126,6 @@ function getEffectiveProviderApiFormat(providerName: string, apiFormat: unknown)
     providerName === ProviderName.OpenAI
     || providerName === ProviderName.Gemini
     || providerName === ProviderName.StepFun
-    || providerName === ProviderName.Youdaozhiyun
     || providerName === ProviderName.Copilot
     || providerName === ProviderName.WaoAIDC
   ) {

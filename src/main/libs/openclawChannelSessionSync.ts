@@ -253,15 +253,12 @@ function getChannelTitlePrefix(platform: string): string {
     dingtalk: t('channelPrefixDingtalk'),
     wecom: t('channelPrefixWecom'),
     'wecom-openclaw-plugin': t('channelPrefixWecom'),
-    nim: t('channelPrefixNim'),
     weixin: t('channelPrefixWeixin'),
-    'netease-bee': t('channelPrefixNeteaseBee'),
   };
   const staticMap: Record<string, string> = {
     telegram: 'TG',
     discord: 'Discord',
     qq: 'QQ',
-    popo: 'POPO',
   };
   const label = i18nMap[platform] ?? staticMap[platform] ?? platform;
   return `[${label}]`;
@@ -399,7 +396,7 @@ export class OpenClawChannelSessionSync {
 
     // 5. Create new Cowork session
     const titlePrefix = getChannelTitlePrefix(parsed.platform);
-    // For conversationIds that look like email addresses (e.g. POPO),
+    // For conversationIds that look like email addresses,
     // use the local part before '@' as the display name.
     const displayId = parsed.conversationId.includes('@')
       ? parsed.conversationId.split('@')[0]

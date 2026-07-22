@@ -574,7 +574,7 @@ export class OpenClawRuntimeAdapter extends EventEmitter implements CoworkRuntim
    * Sessions that were manually stopped by the user via stopSession().
    * Maps sessionId → timestamp of when stop was requested.
    * Used to suppress automatic ActiveTurn re-creation from late-arriving
-   * OpenClaw Gateway events (e.g. POPO/Telegram channel events that arrive
+   * OpenClaw Gateway events (e.g. Telegram channel events that arrive
    * after the user clicked Stop).  Entries expire after STOP_COOLDOWN_MS.
    */
   private readonly stoppedSessions = new Map<string, number>();
@@ -1047,7 +1047,7 @@ export class OpenClawRuntimeAdapter extends EventEmitter implements CoworkRuntim
     }
 
     // Record the stop timestamp so that late-arriving gateway events
-    // (e.g. from POPO/Telegram channels) don't re-create the ActiveTurn.
+    // (e.g. from Telegram channels) don't re-create the ActiveTurn.
     this.stoppedSessions.set(sessionId, Date.now());
 
     this.cleanupSessionTurn(sessionId);

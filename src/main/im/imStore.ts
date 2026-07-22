@@ -18,10 +18,7 @@ import {
   QQInstanceConfig,
   QQMultiInstanceConfig,
   DiscordOpenClawConfig,
-  NimConfig,
-  NeteaseBeeChanConfig,
   WecomOpenClawConfig,
-  PopoOpenClawConfig,
   WeixinOpenClawConfig,
   WsChannelConfig,
   IMSettings,
@@ -35,10 +32,7 @@ import {
   DEFAULT_QQ_CONFIG,
   DEFAULT_QQ_MULTI_INSTANCE_CONFIG,
   DEFAULT_DISCORD_OPENCLAW_CONFIG,
-  DEFAULT_NIM_CONFIG,
-  DEFAULT_NETEASE_BEE_CONFIG,
   DEFAULT_WECOM_CONFIG,
-  DEFAULT_POPO_CONFIG,
   DEFAULT_WEIXIN_CONFIG,
   DEFAULT_IM_SETTINGS,
 } from './types';
@@ -353,51 +347,6 @@ export class IMStore {
       }
     }
 
-    // Migrate popo configs that have token but no connectionMode:
-    // These are existing webhook users from before connectionMode was introduced.
-    // Preserve their setup by explicitly setting connectionMode to 'webhook'.
-    const popoRow = this.db.prepare('SELECT value FROM im_config WHERE key = ?').get('popo') as
-      | { value: string }
-      | undefined;
-    if (popoRow) {
-      try {
-        const popoConfig = JSON.parse(popoRow.value) as Partial<PopoOpenClawConfig>;
-        if (popoConfig.token && !popoConfig.connectionMode) {
-          popoConfig.connectionMode = 'webhook';
-          const now = Date.now();
-          this.db
-            .prepare('UPDATE im_config SET value = ?, updated_at = ? WHERE key = ?')
-            .run(JSON.stringify(popoConfig), now, 'popo');
-          console.log(
-            '[IMStore] Migrated popo config: inferred connectionMode=webhook from existing token',
-          );
-        }
-      } catch {
-        // Ignore parse errors
-      }
-    }
-
-    // Migrate 'xiaomifeng' config key to 'netease-bee'
-    const oldXmfRow = this.db
-      .prepare('SELECT value FROM im_config WHERE key = ?')
-      .get('xiaomifeng') as { value: string } | undefined;
-    const newBeeRow = this.db
-      .prepare('SELECT value FROM im_config WHERE key = ?')
-      .get('netease-bee') as { value: string } | undefined;
-    if (oldXmfRow && !newBeeRow) {
-      try {
-        const oldConfig = JSON.parse(oldXmfRow.value) as Partial<NeteaseBeeChanConfig>;
-        const now = Date.now();
-        this.db
-          .prepare('INSERT INTO im_config (key, value, updated_at) VALUES (?, ?, ?)')
-          .run('netease-bee', JSON.stringify({ ...DEFAULT_NETEASE_BEE_CONFIG, ...oldConfig }), now);
-        this.db.prepare('DELETE FROM im_config WHERE key = ?').run('xiaomifeng');
-        console.log('[IMStore] Migrated xiaomifeng config to netease-bee');
-      } catch {
-        // Ignore parse errors
-      }
-    }
-
     // Migrate single QQ config to multi-instance format
     const oldQQRow = this.db.prepare('SELECT value FROM im_config WHERE key = ?').get('qq') as
       | { value: string }
@@ -579,13 +528,9 @@ export class IMStore {
     const discord =
       this.getConfigValue<DiscordOpenClawConfig>('discordOpenClaw') ??
       DEFAULT_DISCORD_OPENCLAW_CONFIG;
-    const nimConfig = this.getConfigValue<NimConfig>('nim') ?? DEFAULT_NIM_CONFIG;
-    const neteaseBeeChan =
-      this.getConfigValue<NeteaseBeeChanConfig>('netease-bee') ?? DEFAULT_NETEASE_BEE_CONFIG;
     const qqMulti = this.getQQMultiInstanceConfig();
     const feishuMulti = this.getFeishuMultiInstanceConfig();
     const wecom = this.getConfigValue<WecomOpenClawConfig>('wecomOpenClaw') ?? DEFAULT_WECOM_CONFIG;
-    const popo = this.getConfigValue<PopoOpenClawConfig>('popo') ?? DEFAULT_POPO_CONFIG;
     const weixin = this.getConfigValue<WeixinOpenClawConfig>('weixin') ?? DEFAULT_WEIXIN_CONFIG;
     const settings = this.getConfigValue<IMSettings>('settings') ?? DEFAULT_IM_SETTINGS;
 
@@ -605,11 +550,8 @@ export class IMStore {
       feishu: feishuMulti,
       telegram: resolveEnabled(telegram, DEFAULT_TELEGRAM_OPENCLAW_CONFIG),
       discord: resolveEnabled(discord, DEFAULT_DISCORD_OPENCLAW_CONFIG),
-      nim: resolveEnabled(nimConfig, DEFAULT_NIM_CONFIG),
-      'netease-bee': resolveEnabled(neteaseBeeChan, DEFAULT_NETEASE_BEE_CONFIG),
       qq: qqMulti,
       wecom: resolveEnabled(wecom, DEFAULT_WECOM_CONFIG),
-      popo: resolveEnabled(popo, DEFAULT_POPO_CONFIG),
       weixin: resolveEnabled(weixin, DEFAULT_WEIXIN_CONFIG),
       'ws-channel': resolveEnabled(
         this.getConfigValue<WsChannelConfig>('wsChannel') ?? { enabled: false, serverUrl: '', accessToken: '', debug: false },
@@ -632,20 +574,11 @@ export class IMStore {
     if (config.discord) {
       this.setDiscordOpenClawConfig(config.discord);
     }
-    if (config.nim) {
-      this.setNimConfig(config.nim);
-    }
-    if (config['netease-bee']) {
-      this.setNeteaseBeeChanConfig(config['netease-bee']);
-    }
     if (config.qq) {
       this.setQQMultiInstanceConfig(config.qq);
     }
     if (config.wecom) {
       this.setWecomConfig(config.wecom);
-    }
-    if (config.popo) {
-      this.setPopoConfig(config.popo);
     }
     if (config.weixin) {
       this.setWeixinConfig(config.weixin);
@@ -819,30 +752,6 @@ export class IMStore {
     this.setConfigValue('discordOpenClaw', { ...current, ...config });
   }
 
-  // ==================== NIM Config ====================
-
-  getNimConfig(): NimConfig {
-    const stored = this.getConfigValue<NimConfig>('nim');
-    return { ...DEFAULT_NIM_CONFIG, ...stored };
-  }
-
-  setNimConfig(config: Partial<NimConfig>): void {
-    const current = this.getNimConfig();
-    this.setConfigValue('nim', { ...current, ...config });
-  }
-
-  // ==================== NeteaseBee Chan Config ====================
-
-  getNeteaseBeeChanConfig(): NeteaseBeeChanConfig {
-    const stored = this.getConfigValue<NeteaseBeeChanConfig>('netease-bee');
-    return { ...DEFAULT_NETEASE_BEE_CONFIG, ...stored };
-  }
-
-  setNeteaseBeeChanConfig(config: Partial<NeteaseBeeChanConfig>): void {
-    const current = this.getNeteaseBeeChanConfig();
-    this.setConfigValue('netease-bee', { ...current, ...config });
-  }
-
   // ==================== Telegram OpenClaw Config ====================
 
   getTelegramOpenClawConfig(): TelegramOpenClawConfig {
@@ -939,18 +848,6 @@ export class IMStore {
     this.setConfigValue('wecomOpenClaw', { ...current, ...config });
   }
 
-  // ==================== POPO ====================
-
-  getPopoConfig(): PopoOpenClawConfig {
-    const stored = this.getConfigValue<PopoOpenClawConfig>('popo');
-    return { ...DEFAULT_POPO_CONFIG, ...stored };
-  }
-
-  setPopoConfig(config: Partial<PopoOpenClawConfig>): void {
-    const current = this.getPopoConfig();
-    this.setConfigValue('popo', { ...current, ...config });
-  }
-
   // ==================== Weixin (微信) ====================
 
   getWeixinConfig(): WeixinOpenClawConfig {
@@ -994,8 +891,6 @@ export class IMStore {
     const hasFeishu = config.feishu?.instances?.some(i => !!(i.appId && i.appSecret)) ?? false;
     const hasTelegram = !!config.telegram.botToken;
     const hasDiscord = !!config.discord.botToken;
-    const hasNim = !!(config.nim.appKey && config.nim.account && config.nim.token);
-    const hasNeteaseBeeChan = !!(config['netease-bee']?.clientId && config['netease-bee']?.secret);
     const hasQQ = config.qq?.instances?.some(i => !!(i.appId && i.appSecret)) ?? false;
     const hasWecom = !!(config.wecom?.botId && config.wecom?.secret);
     return (
@@ -1003,8 +898,6 @@ export class IMStore {
       hasFeishu ||
       hasTelegram ||
       hasDiscord ||
-      hasNim ||
-      hasNeteaseBeeChan ||
       hasQQ ||
       hasWecom
     );

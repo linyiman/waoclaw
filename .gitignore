@@ -1,11 +1,12 @@
 build/*
 !build/entitlements.mac.plist
+dist/
+dist-electron/
 !build/icons/
 !build/icons/**
 release/
 node_modules
-dist
-dist-electron
+
 .DS_Store
 .env 
 .claude/

@@ -38,7 +38,7 @@ const DEFINITIONS = [
     channel: 'openclaw-weixin',
     channelAliases: [],
     logo: 'weixin.png',
-    guideUrl: 'https://WaoClawAI.youdao.com/#/docs/WaoClawAI_im_bot_config_guide/%E5%BE%AE%E4%BF%A1-im-%E6%9C%BA%E5%99%A8%E4%BA%BA%E9%85%8D%E7%BD%AE',
+    guideUrl: 'https://docs.waoai.local/im-guide/weixin',
   },
   {
     id: 'dingtalk',
@@ -47,7 +47,7 @@ const DEFINITIONS = [
     channel: 'dingtalk',
     channelAliases: [],
     logo: 'dingding.png',
-    guideUrl: 'https://WaoClawAI.youdao.com/#/docs/WaoClawAI_im_bot_config_guide/%E9%92%89%E9%92%89-im-%E6%9C%BA%E5%99%A8%E4%BA%BA%E9%85%8D%E7%BD%AE',
+    guideUrl: 'https://docs.waoai.local/im-guide/dingtalk',
   },
   {
     id: 'feishu',
@@ -56,7 +56,7 @@ const DEFINITIONS = [
     channel: 'feishu',
     channelAliases: [],
     logo: 'feishu.png',
-    guideUrl: 'https://WaoClawAI.youdao.com/#/docs/WaoClawAI_im_bot_config_guide/%E9%A3%9E%E4%B9%A6-im-%E6%9C%BA%E5%99%A8%E4%BA%BA%E9%85%8D%E7%BD%AE',
+    guideUrl: 'https://docs.waoai.local/im-guide/feishu',
   },
   {
     id: 'wecom',
@@ -65,7 +65,7 @@ const DEFINITIONS = [
     channel: 'wecom-openclaw-plugin',
     channelAliases: ['wecom'],
     logo: 'wecom.png',
-    guideUrl: 'https://WaoClawAI.youdao.com/#/docs/WaoClawAI_im_bot_config_guide/%E4%BC%81%E4%B8%9A%E5%BE%AE%E4%BF%A1%E6%9C%BA%E5%99%A8%E4%BA%BA%E9%85%8D%E7%BD%AE',
+    guideUrl: 'https://docs.waoai.local/im-guide/wecom',
   },
   {
     id: 'qq',
@@ -74,34 +74,7 @@ const DEFINITIONS = [
     channel: 'qqbot',
     channelAliases: [],
     logo: 'qq_bot.jpeg',
-    guideUrl: 'https://WaoClawAI.youdao.com/#/docs/WaoClawAI_im_bot_config_guide/qqqq-bot',
-  },
-  {
-    id: 'nim',
-    label: 'NIM',
-    region: 'china',
-    channel: 'nim',
-    channelAliases: [],
-    logo: 'nim.png',
-    guideUrl: '',
-  },
-  {
-    id: 'netease-bee',
-    label: 'NetEase Bee',
-    region: 'china',
-    channel: 'netease-bee',
-    channelAliases: [],
-    logo: 'netease-bee.png',
-    guideUrl: '',
-  },
-  {
-    id: 'popo',
-    label: 'POPO',
-    region: 'china',
-    channel: 'popo',
-    channelAliases: ['popo'],
-    logo: 'popo.png',
-    guideUrl: '',
+    guideUrl: 'https://docs.waoai.local/im-guide/qq',
   },
   // ── Global ──
   {
@@ -111,7 +84,7 @@ const DEFINITIONS = [
     channel: 'telegram',
     channelAliases: [],
     logo: 'telegram.svg',
-    guideUrl: 'https://WaoClawAI.youdao.com/#/en/docs/WaoClawAI_im_bot_config_guide/telegram-bot-configuration',
+    guideUrl: 'https://docs.waoai.local/en/im-guide/telegram',
   },
   {
     id: 'discord',
@@ -120,7 +93,7 @@ const DEFINITIONS = [
     channel: 'discord',
     channelAliases: [],
     logo: 'discord.svg',
-    guideUrl: 'https://WaoClawAI.youdao.com/#/en/docs/WaoClawAI_im_bot_config_guide/discord-bot-configuration',
+    guideUrl: 'https://docs.waoai.local/en/im-guide/discord',
   },
   // ── Custom WebSocket Channel ──
   {

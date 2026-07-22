@@ -262,7 +262,7 @@ function toGatewayDelivery(delivery?: ScheduledTaskDelivery): GatewayDelivery | 
   }
 
   // Translate logical UI channel names to OpenClaw channel names.
-  // e.g. 'popo' (UI/config key) → 'popo' (OpenClaw channel name).
+  // e.g. 'weixin' (UI/config key) → 'openclaw-weixin' (OpenClaw channel name).
   const openclawChannel = delivery.channel
     ? (() => {
         const platform = PlatformRegistry.platformOfChannel(delivery.channel);
